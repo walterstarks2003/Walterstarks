@@ -59,10 +59,10 @@ GEMINI_BASE  = "https://generativelanguage.googleapis.com/v1beta"
 GEMINI_MODEL = "gemini-1.5-flash"
 
 # ─────────────────────────────────────────────
-# 1. Search YouTube – 8 most recent videos
+# 1. Search YouTube – 15 most recent videos
 # ─────────────────────────────────────────────
 SEARCH_QUERY = "digital product market trends"
-MAX_RESULTS  = 8
+MAX_RESULTS  = 15
 DAYS_BACK    = 7
 
 print(f"\n[→] Searching YouTube for '{SEARCH_QUERY}' (last {DAYS_BACK} days) …")
@@ -101,12 +101,14 @@ published_after = (
 ).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 search_data = youtube_request("search", {
-    "q":              SEARCH_QUERY,
-    "part":           "snippet",
-    "type":           "video",
-    "order":          "date",
-    "maxResults":     MAX_RESULTS,
-    "publishedAfter": published_after,
+    "q":               SEARCH_QUERY,
+    "part":            "snippet",
+    "type":            "video",
+    "order":           "date",
+    "maxResults":      MAX_RESULTS,
+    "publishedAfter":  published_after,
+    "relevanceLanguage": "en",
+    "regionCode":      "US",
 })
 
 raw_items = search_data.get("items", [])
@@ -117,12 +119,14 @@ if not raw_items:
         datetime.datetime.utcnow() - datetime.timedelta(days=30)
     ).strftime("%Y-%m-%dT%H:%M:%SZ")
     search_data = youtube_request("search", {
-        "q":              SEARCH_QUERY,
-        "part":           "snippet",
-        "type":           "video",
-        "order":          "date",
-        "maxResults":     MAX_RESULTS,
-        "publishedAfter": published_after,
+        "q":               SEARCH_QUERY,
+        "part":            "snippet",
+        "type":            "video",
+        "order":           "date",
+        "maxResults":      MAX_RESULTS,
+        "publishedAfter":  published_after,
+        "relevanceLanguage": "en",
+        "regionCode":      "US",
     })
     raw_items = search_data.get("items", [])
 
@@ -161,15 +165,38 @@ from youtube_transcript_api import YouTubeTranscriptApi, NoTranscriptFound, Tran
 
 
 def get_transcript(video_id: str) -> str | None:
-    """Return plain-text transcript string, or None if unavailable."""
+    """Return plain-text transcript string, or None if unavailable.
+
+    Attempt order:
+      1. Native English transcript
+      2. Any available transcript (auto-generated / other language)
+      3. Auto-translated English via translate_languages=["en"]
+    """
     try:
-        segments = YouTubeTranscriptApi.get_transcript(video_id)
+        # Attempt 1: prefer a native English track
+        segments = YouTubeTranscriptApi.get_transcript(video_id, languages=["en", "en-US", "en-GB"])
         return " ".join(s["text"] for s in segments)
     except (NoTranscriptFound, TranscriptsDisabled):
-        return None
+        pass
     except Exception as exc:
-        print(f"    [!] Unexpected transcript error for {video_id}: {exc}")
-        return None
+        print(f"    [!] Native-English transcript error for {video_id}: {exc}")
+
+    try:
+        # Attempt 2: accept any language, then request English translation
+        transcript_list = YouTubeTranscriptApi.list_transcripts(video_id)
+        # Try to find a translatable transcript and translate it to English
+        for t in transcript_list:
+            try:
+                segments = t.translate("en").fetch()
+                return " ".join(s["text"] for s in segments)
+            except Exception:
+                continue
+    except (NoTranscriptFound, TranscriptsDisabled):
+        pass
+    except Exception as exc:
+        print(f"    [!] Translation fallback error for {video_id}: {exc}")
+
+    return None
 
 
 for v in videos:
