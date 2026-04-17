@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --accent: #1a1a2e;
+  --accent-light: #16213e;
+  --gold: #c9a54e;
+  --gold-light: #d4b869;
+  --surface: #f9fafb;
+  --surface-alt: #f3f4f6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-light: var(--accent-light);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.gradient-cinematic {
+  background: linear-gradient(135deg, #2d1b4e 0%, #8b4513 40%, #cd853f 70%, #daa520 100%);
+}
+
+.gradient-abstract {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #533483 100%);
+}
+
+.gradient-vintage {
+  background: linear-gradient(135deg, #3c1518 0%, #69140e 30%, #a44200 60%, #d58936 100%);
+}
+
+.gradient-elegant {
+  background: linear-gradient(135deg, #1b0a2a 0%, #2d1854 40%, #4a1942 70%, #6b2fa0 100%);
+}
+
+.gradient-hero {
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 40%, #2d1b4e 70%, #1a1a2e 100%);
+}
